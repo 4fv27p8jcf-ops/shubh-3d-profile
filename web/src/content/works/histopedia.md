@@ -1,9 +1,9 @@
 ---
 title: Histopedia
-year: 2019–2020
-role: First-Year MBBS Origin Project
-tags: [Origin Project, Medical Education, Design]
-link: https://www.instagram.com/thelongcoat_india/
+year: 2020–2022 · Still Live
+role: Founder · Medical Visual Reference (1.2M+ Impressions)
+tags: [Medical Education, 1.2M+ Views, Visual Reference]
+link: https://histopedia19.blogspot.com/
 ---
 
-First-year medical school project turning histology and core medical concepts into clean, approachable visual references for peers.
+Visual histology & medical reference built in 2020 (updated through 2022, still live). Continues to reach tens of thousands of medical students organically on Pinterest — 31k+ active impressions today and 1.2M+ lifetime impressions.

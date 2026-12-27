@@ -1,9 +1,9 @@
 ---
 title: lumi
-year: 2025–Present
-role: Mobile-First Prescription Cross-Check App
-tags: [HealthTech, Mobile Web, UX]
+year: 2026–Present · Active Build
+role: Mobile-First Prescription Cross-Check
+tags: [Patient Tool, Mobile-First, In Progress]
 link: https://lumi-med.vercel.app/
 ---
 
-Calm, mobile-first prescription cross-check tool — *"let's shed some light on your meds"* — helping everyday patients spot salt overlaps and drug interactions across multi-specialist prescriptions.
+*"Let's shed some light on your meds."* Flags salt overlaps and drug-drug interactions across multi-specialist prescriptions into a clean, doctor-ready summary. Actively evolving.

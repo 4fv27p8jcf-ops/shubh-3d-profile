@@ -25,61 +25,76 @@ const EN_RESUME: { title: string; entries: ResumeEntry[] } = {
   title: 'Résumé',
   entries: [
     {
-      period: '2019 – 2020',
+      period: '2020 – 2022 · Still Live',
       place: 'Histopedia',
-      role: 'First-Year MBBS Origin Project',
+      role: 'Founder · Medical Visual Reference (1.2M+ Impressions)',
       points: [
-        'Started building digital tools in my very first year of medical school, creating Histopedia to make histology and medical concepts visual and approachable for peers.',
+        'Built in 2020 during MBBS to turn histology and core medical concepts into clean, searchable visual notes. Stopped updating in 2022, yet it remains live and still draws 31k+ Pinterest impressions today—crossing 1.2M lifetime impressions.',
       ],
       groups: [
         {
-          heading: '@thelongcoat_india',
-          sub: 'Instagram',
-          link: 'https://www.instagram.com/thelongcoat_india/',
+          heading: 'histopedia19.blogspot.com',
+          sub: 'Live Site',
+          link: 'https://histopedia19.blogspot.com/',
+        },
+        {
+          heading: 'Pinterest',
+          sub: '31k+ Active',
+          link: 'https://pin.it/4spGSp0dG',
         },
       ],
     },
     {
-      period: '2024 – Present',
+      period: '2026 – Present',
       place: 'Roundabout',
-      role: 'NEET PG & INI-CET Counselling Platform',
+      role: 'Founder · In-House Data Engine (1M+ Entries)',
       points: [
-        'Built and manage Roundabout (roundabout-punjab.vercel.app) under @thelongcoat_india, mapping All India, DNB, INI-CET, and Punjab closing ranks into a clean, searchable counselling tool.',
+        'Built Roundabout on a custom in-house data engine capable of processing 1M+ entries, turning massive NEET PG, INI-CET, DNB, and Punjab allotment datasets into a fast, searchable counselling and closing-rank platform.',
       ],
       groups: [
         {
           heading: 'roundabout-punjab.vercel.app',
-          sub: 'Web App',
+          sub: 'Live Site',
           link: 'https://roundabout-punjab.vercel.app/',
+        },
+        {
+          heading: '@roundabout.med',
+          sub: 'Instagram',
+          link: 'https://www.instagram.com/roundabout.med/',
         },
       ],
     },
     {
-      period: '2025 – Present',
+      period: '2026 – Present · Active Build',
       place: 'Aura.',
-      role: '24×7 AI WhatsApp Receptionist for Clinics',
+      role: 'Independent Project · AI Clinic Receptionist',
       points: [
-        'Designed and built Aura. (auraclinicbot.netlify.app), an automated WhatsApp and Telegram clinic receptionist that handles patient queries and appointment workflows around the clock.',
+        'A lightweight 24×7 WhatsApp and Telegram receptionist for clinics—handling patient inquiries, slot booking, and live Google Sheet OPD token sync without forcing clinics onto new software. Continuously iterating on flows and clinic edge cases.',
       ],
       groups: [
         {
           heading: 'auraclinicbot.netlify.app',
-          sub: 'AI Clinic Receptionist',
+          sub: 'Live Site',
           link: 'https://auraclinicbot.netlify.app/',
+        },
+        {
+          heading: '@aura_cliniks',
+          sub: 'Instagram',
+          link: 'https://www.instagram.com/aura_cliniks/',
         },
       ],
     },
     {
-      period: '2025 – Present',
+      period: '2026 – Present · Active Build',
       place: 'lumi',
-      role: 'Mobile-First Prescription Cross-Check App',
+      role: 'Independent Project · Prescription Cross-Check',
       points: [
-        'Created lumi (lumi-med.vercel.app) — "let\'s shed some light on your meds" — helping everyday patients cross-check multi-specialist prescriptions for salt overlaps and drug interactions.',
+        '"Let\'s shed some light on your meds." A mobile-first web tool for patients and families juggling multiple specialist prescriptions—flagging salt overlaps and drug-drug interactions into a clean, doctor-ready summary. Actively evolving.',
       ],
       groups: [
         {
           heading: 'lumi-med.vercel.app',
-          sub: 'HealthTech · Mobile Web',
+          sub: 'Live Site',
           link: 'https://lumi-med.vercel.app/',
         },
       ],
@@ -87,9 +102,9 @@ const EN_RESUME: { title: string; entries: ResumeEntry[] } = {
     {
       period: '2024 – Present',
       place: 'Dr. Shubham Kumar',
-      role: 'MBBS · Incoming Surgery Resident',
+      role: 'MBBS · Incoming Resident · Designer & Builder',
       points: [
-        'Completed MBBS (2024) and clinical internship (2025), worked as a non-PG resident, and preparing to begin residency — bridging clinical practice with thoughtful software design.',
+        'Completed MBBS (2024) and internship (2025) in Ludhiana, with non-PG residency experience before starting postgraduate residency. Bridging clinical workflows with product design and engineering.',
       ],
       groups: SOCIAL_LINKS.length ? [{ links: SOCIAL_LINKS }] : undefined,
     },

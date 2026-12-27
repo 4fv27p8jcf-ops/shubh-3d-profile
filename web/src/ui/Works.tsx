@@ -96,7 +96,7 @@ function SectionWorks({
           </div>
         ))}
 
-      {(section.awards || section.footer) && (
+      {(section.awards || section.footer || section.items?.some((it) => it.links?.length)) && (
         <div className="wk-foot">
           {section.awards && (
             <p className="wk-foot-line">
@@ -105,6 +105,23 @@ function SectionWorks({
             </p>
           )}
           {section.footer && <p className="wk-foot-line">{section.footer}</p>}
+          {section.items?.flatMap((it) => it.links ?? []).length ? (
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', marginTop: '12px' }}>
+              {section.items
+                ?.flatMap((it) => it.links ?? [])
+                .map((l) => (
+                  <a
+                    key={l.href}
+                    className="about-link"
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {l.label} <span aria-hidden="true">↗</span>
+                  </a>
+                ))}
+            </div>
+          ) : null}
         </div>
       )}
     </div>
@@ -197,15 +214,45 @@ function WorkDetail({
             </>
           )}
 
-          {link && (
-            <a
-              className="wk-detail-link"
-              href={link}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {data.visitLabel} <span aria-hidden="true">↗</span>
-            </a>
+          {doc && doc.links && doc.links.length > 0 ? (
+            <div className="wk-detail-links" style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+              {doc.links.map((l) => (
+                <a
+                  key={l.href}
+                  className="wk-detail-link"
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {l.label} <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+          ) : item.links && item.links.length > 0 ? (
+            <div className="wk-detail-links" style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+              {item.links.map((l) => (
+                <a
+                  key={l.href}
+                  className="wk-detail-link"
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {l.label} <span aria-hidden="true">↗</span>
+                </a>
+              ))}
+            </div>
+          ) : (
+            link && (
+              <a
+                className="wk-detail-link"
+                href={link}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {data.visitLabel} <span aria-hidden="true">↗</span>
+              </a>
+            )
           )}
         </article>
       </motion.div>

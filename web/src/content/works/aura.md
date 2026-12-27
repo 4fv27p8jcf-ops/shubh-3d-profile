@@ -1,9 +1,9 @@
 ---
 title: Aura.
-year: 2025–Present
-role: 24×7 AI Clinic Receptionist
-tags: [AI Agent, Clinic Ops, Product Design]
+year: 2026–Present · Active Build
+role: AI WhatsApp & Telegram Clinic Receptionist
+tags: [WhatsApp Bot, Clinic Ops, In Progress]
 link: https://auraclinicbot.netlify.app/
 ---
 
-24×7 AI WhatsApp & Telegram receptionist built for modern clinics, handling patient queries and appointment workflows around the clock.
+Lightweight 24×7 clinic receptionist for patient inquiries, slot booking, and live Google Sheet OPD token sync — without forcing clinics onto new software. Actively iterating on flows and clinic edge cases.

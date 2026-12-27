@@ -109,7 +109,11 @@ function Man2({
     let focusNode: any = null
     clone.traverse((o: any) => {
       if (o.isMesh) {
-        o.castShadow = true
+        const mats = Array.isArray(o.material) ? o.material : [o.material]
+        const isSticker =
+          /sticker/i.test(o.name) ||
+          mats.some((m: any) => m && (/sticker/i.test(m.name) || m.transparent || m.alphaTest > 0))
+        o.castShadow = !isSticker
         o.receiveShadow = true
       }
       if (o.isCamera) glbCam = o

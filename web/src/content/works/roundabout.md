@@ -1,9 +1,9 @@
 ---
 title: Roundabout
-year: 2024–Present
-role: NEET PG & INI-CET Counselling Platform
-tags: [Web App, Medical EdTech, Data]
+year: 2026–Present
+role: Founder · In-House Data Engine (1M+ Entries)
+tags: [Data Engine, 1M+ Entries, Medical EdTech]
 link: https://roundabout-punjab.vercel.app/
 ---
 
-NEET PG & INI-CET counselling data engine covering All India, DNB, and Punjab closing ranks across 5 INI-CET sessions. Built and managed under `@thelongcoat_india` to make closing-rank exploration fast, clean, and searchable.
+Powered by a custom-built data processor handling 1M+ counselling entries across NEET PG, INI-CET, DNB, and state allotments — turning massive allotment datasets into a fast, searchable closing-rank platform.

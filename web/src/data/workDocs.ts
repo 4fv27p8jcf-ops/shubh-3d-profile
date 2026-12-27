@@ -20,6 +20,7 @@ export interface WorkDoc {
   role?: string
   tags?: string[]
   link?: string
+  links?: { label: string; href: string }[]
   body: string
 }
 

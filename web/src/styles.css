@@ -856,10 +856,11 @@ canvas {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: clamp(26px, 5vh, 56px);
+  gap: clamp(20px, 3.6vh, 40px);
   width: var(--wk-card-w);
   height: 100%;
-  padding: clamp(56px, 11vh, 132px) clamp(40px, 5vw, 76px) clamp(40px, 7vh, 80px);
+  padding: clamp(56px, 9vh, 110px) clamp(40px, 5vw, 76px) clamp(68px, 10vh, 100px);
+  overflow: hidden;
   /* 去圆角，相邻处以左边框作分隔 */
   border: none;
   border-left: 1px solid var(--line);
@@ -872,23 +873,30 @@ canvas {
   border-right: 1px solid var(--line);
 }
 
-/* 小横图：右侧错落（align-self 右对齐 + 内缩留白），不抢主体 */
+/* Unified brand logo tile: 16/10 clean white surface with centered object-contain mark */
 .wk-card-cover {
   position: relative;
   flex: none;
   align-self: flex-end;
-  width: clamp(160px, 22vw, 240px);
+  width: clamp(240px, 28vw, 340px);
   margin-right: clamp(12px, 6%, 80px);
-  aspect-ratio: 3 / 2;
-  border-radius: 12px;
+  aspect-ratio: 16 / 10;
+  padding: 2rem;
+  border-radius: 14px;
   overflow: hidden;
-  border: 1px solid var(--line);
-  background: #1d2124;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .wk-card-cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  max-height: 60%;
+  max-width: 70%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
   display: block;
 }
 .wk-card-cover-ph {
@@ -1001,14 +1009,14 @@ canvas {
   border-bottom: none;
 }
 
-/* 整行按钮：名靠左、数据靠右；hover 暖色微缩进 */
+/* Project summary row: stacked cleanly so descriptions wrap inside each card */
 .wk-line-btn {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: clamp(16px, 4vw, 64px);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
   width: 100%;
-  padding: clamp(14px, 2.2vh, 26px) 0;
+  padding: clamp(10px, 1.6vh, 18px) 0;
   border: none;
   background: none;
   color: inherit;
@@ -1036,34 +1044,38 @@ canvas {
   color: #ffd9b3;
 }
 
-/* 右侧数据：播放量(暖色) + 标签(弱化)，以 · 连排 */
 .wk-line-meta {
-  flex: none;
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: baseline;
-  gap: 0 0.6em;
-  text-align: right;
-  max-width: 46%;
+  gap: 8px 0.7em;
+  text-align: left;
+  max-width: min(640px, 100%);
 }
 .wk-line-num {
-  font-size: clamp(11px, 1.15vw, 13px);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  color: #ffd9b3;
-  white-space: nowrap;
+  flex: 1 1 100%;
+  font-size: clamp(12px, 1.15vw, 14px);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  color: rgba(255, 217, 179, 0.92);
+  white-space: normal;
 }
 .wk-line-tag {
   font-size: clamp(10px, 1vw, 12px);
   letter-spacing: 0.03em;
-  color: rgba(244, 241, 234, 0.5);
+  color: rgba(244, 241, 234, 0.55);
   white-space: nowrap;
 }
 .wk-line-tag::before {
   content: '·';
   margin-right: 0.6em;
   color: rgba(244, 241, 234, 0.3);
+}
+.wk-line-num + .wk-line-tag::before {
+  content: none;
+  margin-right: 0;
 }
 
 /* 分组（其他板块）：小标题 + 同款清单 */
@@ -1083,12 +1095,12 @@ canvas {
 
 /* 底部小字：奖项 / 技术 */
 .wk-foot {
-  margin-top: clamp(32px, 5vh, 56px);
-  padding-top: clamp(20px, 3vh, 30px);
+  margin-top: clamp(16px, 2.5vh, 28px);
+  padding-top: clamp(14px, 2vh, 22px);
   border-top: 1px solid var(--line);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 .wk-foot-line {
   font-size: clamp(12px, 1.2vw, 14px);

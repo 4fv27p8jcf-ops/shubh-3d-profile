@@ -25,7 +25,7 @@ type Lang = 'en' | 'zh'
 const EN_COPY = {
   title: 'About Shubham',
   paragraphs: [
-    "I'm Shubham Kumar — a physician, designer, and independent builder from Ludhiana, India. Alongside medicine, I design and ship focused digital tools for doctors, clinics, and patients under The Long Coat Co.",
+    "I'm Shubham Kumar — a physician, designer, and independent builder from Ludhiana, India. Alongside medicine, I design and ship focused digital tools for doctors, clinics, and patients.",
   ],
 }
 
@@ -171,7 +171,7 @@ export default function App() {
           <span>Physician · Designer · Builder</span>
         </div>
         <div className="hero-meta hm-tr">Portfolio — 2026</div>
-        <div className="hero-meta hm-bl">The Long Coat Co.</div>
+        <div className="hero-meta hm-bl">Medicine · Design · Build</div>
         <div className="hero-meta hm-right">Ludhiana, India</div>
       </motion.div>
 
