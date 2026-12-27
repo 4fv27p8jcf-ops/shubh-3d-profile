@@ -86,14 +86,13 @@ function Man2({
 
   const eye = {
     enabled: true,
-    gain: 3,
-    maxYaw: 15,
-    maxPitch: 8,
+    maxYaw: 0.32,    // radians (~18.3°), clamped cleanly to avoid exposing eyeball edges
+    maxPitch: 0.22,  // radians (~12.6°), clamped cleanly
+    sensitivity: 1.15,
     invertX: false,
     invertY: false,
-    smooth: 0.44,
-    crossEye: 45,
-    crossRadius: 0.25,
+    damping: 10,     // frame-rate independent (~0.15/frame at 60fps)
+    heroExitRatio: 0.65, // return to neutral after scrolling past 65% of hero height
   }
 
   const get = useThree((s) => s.get)
@@ -204,14 +203,27 @@ function Man2({
 
   // window 级鼠标输入（smouse 为缓动后的值）
   const mouse = useRef({ x: 0, y: 0 })
+  const pointerActive = useRef(false)
   const smouse = useRef({ x: 0, y: 0 })
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
+      pointerActive.current = true
       mouse.current.x = (e.clientX / window.innerWidth) * 2 - 1
       mouse.current.y = -((e.clientY / window.innerHeight) * 2 - 1)
     }
+    const onLeave = () => {
+      pointerActive.current = false
+      mouse.current.x = 0
+      mouse.current.y = 0
+    }
     window.addEventListener('mousemove', onMove)
-    return () => window.removeEventListener('mousemove', onMove)
+    document.addEventListener('mouseleave', onLeave)
+    window.addEventListener('blur', onLeave)
+    return () => {
+      window.removeEventListener('mousemove', onMove)
+      document.removeEventListener('mouseleave', onLeave)
+      window.removeEventListener('blur', onLeave)
+    }
   }, [])
 
   // 移动端 / 触屏（无鼠标可跟随）：关闭眼睛跟随，眼睛保持默认朝向。
@@ -411,6 +423,16 @@ function Man2({
 
     // 4) 眼睛跟随（用当前激活相机做屏幕投影）；移动端 / 触屏则跳过
     if (!eye.enabled || eyes.length === 0 || isMobile.current) return
+    const pastHero = inWorks || window.scrollY > window.innerHeight * eye.heroExitRatio
+    const blend = 1 - Math.exp(-eye.damping * Math.min(dt, 0.05))
+
+    if (!pointerActive.current || pastHero) {
+      for (const e of eyes) {
+        e.obj.quaternion.slerp(e.base, blend)
+      }
+      return
+    }
+
     const sx = eye.invertX ? -1 : 1
     const sy = eye.invertY ? -1 : 1
 
@@ -424,21 +446,17 @@ function Man2({
     ax /= eyes.length
     ay /= eyes.length
 
+    // Three.js +Z front: +yaw turns toward +X (viewer right), -pitch turns toward +Y (up).
     const mx = mouse.current.x - ax
     const my = mouse.current.y - ay
-    const yawBase = sx * mx * THREE.MathUtils.degToRad(eye.maxYaw) * eye.gain
-    const pitch = sy * -my * THREE.MathUtils.degToRad(eye.maxPitch) * eye.gain
+    const yaw = THREE.MathUtils.clamp(sx * mx * eye.maxYaw * eye.sensitivity, -eye.maxYaw, eye.maxYaw)
+    const pitch = THREE.MathUtils.clamp(sy * -my * eye.maxPitch * eye.sensitivity, -eye.maxPitch, eye.maxPitch)
 
-    const dist = Math.hypot(mx, my)
-    const convWeight = THREE.MathUtils.clamp(1 - dist / eye.crossRadius, 0, 1)
-    const convRad = THREE.MathUtils.degToRad(eye.crossEye) * convWeight
-
+    tmpEuler.current.set(pitch, yaw, 0)
+    tmpQuat.current.setFromEuler(tmpEuler.current)
     for (const e of eyes) {
-      const yaw = yawBase - e.sx * convRad
-      tmpEuler.current.set(pitch, yaw, 0)
-      tmpQuat.current.setFromEuler(tmpEuler.current)
       desiredQuat.current.copy(tmpQuat.current).multiply(e.base)
-      e.obj.quaternion.slerp(desiredQuat.current, eye.smooth)
+      e.obj.quaternion.slerp(desiredQuat.current, blend)
     }
   })
 
