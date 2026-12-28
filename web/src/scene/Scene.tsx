@@ -1,6 +1,7 @@
 import { Suspense, useMemo, useRef, useEffect, type MutableRefObject } from 'react'
 import { useThree, useFrame } from '@react-three/fiber'
 import { useGLTF, useTexture } from '@react-three/drei'
+import { EffectComposer, Bloom, DepthOfField, SMAA } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import Env from './Env'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
@@ -8,50 +9,18 @@ import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
 useGLTF.preload(`${import.meta.env.BASE_URL}models/me.glb`)
 useTexture.preload(`${import.meta.env.BASE_URL}images/studio-coat-bg.webp`)
 
-// Soft-focus white coat behind the bust with a smooth radial/elliptical alpha shader mask
-// that fades cleanly to 0% alpha well before the plane edges (zero rectangular border seam).
-const COAT_VERT = /* glsl */ `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`
-const COAT_FRAG = /* glsl */ `
-  uniform sampler2D uMap;
-  uniform float uOpacity;
-  varying vec2 vUv;
-  void main() {
-    vec4 tex = texture2D(uMap, vUv);
-    vec2 p = (vUv - vec2(0.5, 0.52)) / vec2(0.46, 0.48);
-    float r = length(p);
-    float mask = 1.0 - smoothstep(0.42, 0.96, r);
-    // Extra safety fade at all 4 UV boundaries so edge alpha is strictly 0.0
-    float edgeX = smoothstep(0.0, 0.16, vUv.x) * smoothstep(0.0, 0.16, 1.0 - vUv.x);
-    float edgeY = smoothstep(0.0, 0.16, vUv.y) * smoothstep(0.0, 0.16, 1.0 - vUv.y);
-    float a = tex.a * mask * edgeX * edgeY * uOpacity;
-    gl_FragColor = vec4(tex.rgb, a);
-  }
-`
-
+// Soft-focus white coat mounted in 3D space behind and slightly off-center from the bust.
+// Shifts subtly with camera parallax and scroll stops without stealing focus from the avatar.
 function WhiteCoatBackdrop() {
   const tex = useTexture(`${import.meta.env.BASE_URL}images/studio-coat-bg.webp`)
   tex.colorSpace = THREE.SRGBColorSpace
-  const uniforms = useMemo(
-    () => ({
-      uMap: { value: tex },
-      uOpacity: { value: 0.72 },
-    }),
-    [tex]
-  )
   return (
     <mesh position={[2.25, 1.75, -5.2]} rotation={[0, -0.14, 0]} renderOrder={-1}>
       <planeGeometry args={[5.8, 6.88]} />
-      <shaderMaterial
-        uniforms={uniforms}
-        vertexShader={COAT_VERT}
-        fragmentShader={COAT_FRAG}
+      <meshBasicMaterial
+        map={tex}
         transparent
+        opacity={0.78}
         depthWrite={false}
         toneMapped={false}
       />
@@ -135,8 +104,8 @@ function Man2({
     dwell: 0.35,
     parallax: 4,
     parallaxEase: 0.1,
-    mobilePullback: 1.06,
-    mobileHeroLiftY: 0.14,
+    mobilePullback: 1.08,
+    mobileHeroLiftY: -0.07,
     mobileTimelineShift: 0.14,
   }
 
@@ -585,10 +554,80 @@ function Man2({
   )
 }
 
-// Post-processing removed for locked 60fps scroll performance and razor-sharp head/face rendering.
+// 后处理：DepthOfField → Bloom → SMAA。
+// DoF 焦点逐帧跟随 focusRef（自动对焦）；30–220 帧间收紧清晰范围、加大虚化。
+function Post2({
+  focusRef,
+  frameRef,
+  dofBokehRef,
+  dofRangeRef,
+}: {
+  focusRef: MutableRefObject<THREE.Vector3>
+  frameRef: MutableRefObject<number>
+  dofBokehRef: MutableRefObject<number>
+  dofRangeRef: MutableRefObject<number>
+}) {
+  const post = {
+    bloomIntensity: 0.6,
+    bloomThreshold: 0.82,
+    dof: true,
+    startBokeh: 4.8,
+    startRange: 6.5,
+    focusBokeh: 6.8,
+    focusRange: 1.65,
+    startBlendFrame: 48,
+    endBlendFrame: RESUME_FRAMES - 50, // 末节点附近回到"起始帧"景深档（原 250−50=200）
+  }
+
+  const dofRef = useRef<any>(null)
+  useFrame(() => {
+    const e = dofRef.current
+    if (!e) return
+    if (e.target && focusRef) e.target.copy(focusRef.current)
+    // 权重 w=1 用"开始帧档"，w=0 用"聚焦点档"。
+    // 开头(f→0)和末节点(f→RESUME_FRAMES)都取开始帧档；中间各节点取聚焦点档。
+    const f = frameRef ? frameRef.current : 0
+    const wStart = 1 - THREE.MathUtils.smoothstep(f, 0, post.startBlendFrame)
+    const wEnd = THREE.MathUtils.smoothstep(f, post.endBlendFrame, RESUME_FRAMES)
+    const w = Math.max(wStart, wEnd)
+    if (dofBokehRef && dofBokehRef.current >= 0) {
+      // glb 自带逐锚点景深参数（intro3d 导出）：直接采用，忠实还原 intro3d 的虚化强度/清晰范围（bokeh=0 即该点关景深）。
+      e.bokehScale = dofBokehRef.current
+      if (e.cocMaterial) e.cocMaterial.focusRange = Math.max(1e-4, dofRangeRef ? dofRangeRef.current : post.focusRange)
+    } else {
+      // 老 glb（无逐锚点参数）：沿用原全局帧混合档位。
+      e.bokehScale = THREE.MathUtils.lerp(post.focusBokeh, post.startBokeh, w)
+      if (e.cocMaterial) e.cocMaterial.focusRange = THREE.MathUtils.lerp(post.focusRange, post.startRange, w)
+    }
+  })
+
+  return (
+    <EffectComposer multisampling={0} stencilBuffer={false} depthBuffer>
+      {(post.dof ? (
+        <DepthOfField
+          ref={dofRef}
+          target={[0, 1.3, 0]}
+          worldFocusRange={post.focusRange}
+          bokehScale={post.focusBokeh}
+          height={480}
+        />
+      ) : null) as any}
+      <Bloom
+        mipmapBlur
+        intensity={post.bloomIntensity}
+        luminanceThreshold={post.bloomThreshold}
+        luminanceSmoothing={0.3}
+      />
+      <SMAA />
+    </EffectComposer>
+  )
+}
+
+// 场景根组件：展示 me.glb（相机由 glb 动画 + 滚动驱动）
 export default function Scene() {
   const focusRef = useRef(new THREE.Vector3(0, 1.3, 0))
   const frameRef = useRef(0)
+  // 逐锚点景深（intro3d 导出的 glb 携带）：Man2 每帧写、Post2 读。dofBokeh=-1 表示无参数 → Post2 走旧全局混合。
   const dofBokehRef = useRef(-1)
   const dofRangeRef = useRef(0.15)
   return (
@@ -598,6 +637,8 @@ export default function Scene() {
         <WhiteCoatBackdrop />
         <Man2 focusRef={focusRef} frameRef={frameRef} dofBokehRef={dofBokehRef} dofRangeRef={dofRangeRef} />
       </Suspense>
+
+      <Post2 focusRef={focusRef} frameRef={frameRef} dofBokehRef={dofBokehRef} dofRangeRef={dofRangeRef} />
     </>
   )
 }

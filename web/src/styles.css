@@ -72,7 +72,6 @@ canvas {
 
 /* 固定磨砂右轨：上/右/下溢出屏幕外（无可见边），仅左缘柔化淡入场景；
    blur 取背后的场景，文字在 .content(z10) 之上保持清晰 */
-/* Lightweight gradient rail (replaces backdrop-filter blur to keep scroll locked at 60fps). */
 .glass-rail {
   position: fixed;
   top: -2px;
@@ -81,12 +80,11 @@ canvas {
   width: min(600px, 46vw);
   z-index: 3;
   pointer-events: none;
-  background: linear-gradient(
-    to right,
-    rgba(10, 14, 22, 0) 0%,
-    rgba(10, 14, 22, 0.28) 38%,
-    rgba(10, 14, 22, 0.68) 100%
-  );
+  background: rgba(10, 14, 22, 0.14);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  -webkit-mask: linear-gradient(to right, transparent 0%, transparent 18%, #000 72%);
+  mask: linear-gradient(to right, transparent 0%, transparent 18%, #000 72%);
 }
 
 /* Subtle bottom-edge studio gradient fade so the bust anchors cleanly to the bottom of the viewport */
@@ -110,30 +108,30 @@ canvas {
 .hero {
   position: relative;
   min-height: 100vh;
-  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: center;
-  padding-bottom: clamp(44px, 7vh, 76px);
+  /* 标题正文略下移 */
+  padding-bottom: 6vh;
 }
 
-/* Subtle radial dark scrim behind About Shubham for razor-sharp contrast without blur */
+/* Subtle radial dark scrim behind About Shubham and scroll cue for crisp desktop & mobile contrast */
 .hero-text-scrim {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 62% 40% at 50% 82%,
+    ellipse 62% 44% at 50% 80%,
     rgba(6, 9, 15, 0.72) 0%,
-    rgba(6, 9, 15, 0.34) 54%,
+    rgba(6, 9, 15, 0.36) 54%,
     transparent 100%
   );
 }
 .hero > :not(.hero-text-scrim) {
   position: relative;
-  z-index: 12;
+  z-index: 1;
 }
 
 /* 首屏底部渐变底色（滚动后由 framer 控制淡出） */
@@ -349,23 +347,21 @@ canvas {
 .about-title {
   font-family: 'Mansalva', cursive;
   font-weight: 400;
-  font-size: clamp(34px, 7.2vw, 80px);
-  line-height: 1.02;
+  font-size: clamp(30px, 7.2vw, 80px);
+  line-height: 1;
   letter-spacing: 0.01em;
   color: var(--ink);
-  margin-bottom: 0.28em;
-  text-shadow: 0 2px 18px rgba(6, 9, 15, 0.65);
+  margin-bottom: 0.3em;
 }
 
 .about-body {
-  margin: 0.45em auto 0;
-  max-width: min(620px, 88vw);
+  margin: 0.5em auto 0;
+  max-width: min(660px, 88vw);
   font-family: 'Cormorant Upright', 'Chiron GoRound TC', 'PingFang SC', 'Microsoft YaHei', serif;
   font-weight: 500;
-  font-size: clamp(16px, 1.35vw, 21px);
-  line-height: 1.4;
-  color: rgba(244, 241, 234, 0.94);
-  text-shadow: 0 1px 14px rgba(6, 9, 15, 0.72);
+  font-size: clamp(8px, 1.05vw, 16px);
+  line-height: 1.2;
+  color: var(--ink);
 }
 
 /* 正文内链接：容器是 pointer-events:none，链接需单独开启可点 */
@@ -991,7 +987,7 @@ canvas {
   gap: clamp(20px, 3.6vh, 40px);
   width: var(--wk-card-w);
   height: 100%;
-  padding: clamp(56px, 8vh, 96px) clamp(40px, 5vw, 76px) clamp(104px, 14vh, 140px);
+  padding: clamp(56px, 9vh, 110px) clamp(40px, 5vw, 76px) clamp(68px, 10vh, 100px);
   overflow: hidden;
   /* 去圆角，相邻处以左边框作分隔 */
   border: none;
@@ -1110,10 +1106,10 @@ canvas {
   pointer-events: none;
 }
 
-/* Ensure KEEP SCROLLING sits cleanly below the card content area without overlapping tags on lumi */
+/* 横移进度条（motion scaleX 驱动，无重渲染） */
 .wk-progress {
   position: absolute;
-  bottom: clamp(18px, 3.2vh, 32px);
+  bottom: clamp(22px, 5vh, 50px);
   left: 50%;
   transform: translateX(-50%);
   width: min(280px, 40vw);
@@ -1121,7 +1117,7 @@ canvas {
   border-radius: 2px;
   background: rgba(244, 241, 234, 0.18);
   overflow: hidden;
-  z-index: 4;
+  z-index: 2;
   pointer-events: none;
 }
 .wk-progress-fill {
@@ -1134,9 +1130,9 @@ canvas {
 
 .wk-hint {
   position: absolute;
-  bottom: clamp(16px, 3vh, 30px);
+  bottom: clamp(20px, 5vh, 48px);
   right: clamp(24px, 6vw, 80px);
-  z-index: 4;
+  z-index: 2;
   font-size: 11px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -1585,59 +1581,28 @@ canvas {
 }
 
 /* ==================================================================
-   Mobile adaptation (< 768px) — clean top-third hero text, grounded bust, solid Résumé cards
+   移动端适配（≤640px）——置于文件末尾，确保覆盖前面同优先级的基础规则
    ================================================================== */
-@media (max-width: 767px) {
-  .hero {
-    justify-content: flex-start;
-    padding-top: clamp(54px, 9.5dvh, 92px);
-    padding-bottom: 0;
-  }
-  .hero-text-scrim {
-    background: radial-gradient(
-      ellipse 95% 36% at 50% 18%,
-      rgba(6, 9, 15, 0.78) 0%,
-      rgba(6, 9, 15, 0.36) 58%,
-      transparent 100%
-    );
-  }
-  .about {
-    padding: 0 22px;
-  }
-  .about-title {
-    font-size: clamp(34px, 9.5vw, 48px);
-  }
-  .about-body {
-    font-size: 16px;
-    line-height: 1.42;
-    max-width: 34ch;
-  }
-
-  /* High-contrast Résumé cards so cheek/face stickers never bleed behind text */
+@media (max-width: 640px) {
+  /* 3) 时间轴文案可读性：每条履历文字落在一块圆角深色半透卡片（tl-body）上，
+        与明亮杂乱的 3D 背景清晰分离；标题不在卡片内，单独加紧贴字缘的 1px 暗描边。 */
   .tl-body {
-    background: rgba(12, 12, 15, 0.84);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(10, 13, 20, 0.4);
     border-radius: 16px;
     padding: 20px 22px;
   }
   .resume-title {
-    position: relative;
-    display: inline-block;
-    width: auto;
-    margin-left: 5vw;
-    padding: 6px 16px;
-    border-radius: 12px;
-    background: rgba(12, 12, 15, 0.76);
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    text-shadow: 0 0 1px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.6);
   }
 
+  /* 移动端文案满屏呈现，右侧磨砂玻璃轨无意义（只会糊掉半屏背景）：隐藏 */
   .glass-rail {
     display: none;
   }
 
+  /* 2) 作品集：由「竖滚 pin + 横移」改为上下堆叠的普通滚动 */
   .wk-gallery {
-    height: auto !important;
+    height: auto !important; /* 覆盖内联 calc(100vh + range) */
   }
   .wk-gallery-sticky {
     position: static;
@@ -1648,28 +1613,32 @@ canvas {
   .wk-track {
     flex-direction: column;
     height: auto;
-    padding-left: 0;
-    transform: none !important;
+    padding-left: 0; /* 取消右缘外整屏留白 */
+    transform: none !important; /* 覆盖 framer-motion 的 translateX */
   }
   .wk-card {
     width: 100%;
     height: auto;
-    padding-bottom: clamp(48px, 7vh, 72px);
     border-left: none;
     border-top: 1px solid var(--line);
   }
   .wk-card:last-child {
     border-right: none;
   }
+  /* 竖排下横移进度条 / 提示无意义 */
   .wk-progress,
   .wk-hint {
     display: none;
   }
+  /* 画廊标题从 absolute 改为随内容排布，避免叠在首卡上；窄屏放大更醒目、
+     底部留白拉开与第一张卡的距离 */
   .wk-gallery-title {
     position: static;
     padding: clamp(16px, 4vh, 40px) clamp(24px, 6vw, 80px) clamp(20px, 5vh, 48px);
     font-size: clamp(28px, 8vw, 36px);
   }
+
+  /* 作品行：窄屏下标题与右侧数据(播放量/榜单)改为上下排，标题在上、数据在下 */
   .wk-line-btn {
     flex-direction: column;
     align-items: flex-start;
@@ -1680,6 +1649,8 @@ canvas {
     justify-content: flex-start;
     text-align: left;
   }
+
+  /* 窄屏字号整体放大一档，作品文字更醒目 */
   .wk-card-title {
     font-size: clamp(27px, 7.4vw, 36px);
   }
