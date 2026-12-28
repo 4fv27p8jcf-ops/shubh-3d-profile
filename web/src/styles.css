@@ -1558,10 +1558,12 @@ canvas {
 }
 
 .loading-mark {
-  font-size: 11px;
-  letter-spacing: 0.28em;
+  font-family: 'Mansalva', cursive;
+  font-weight: 400;
+  font-size: clamp(22px, 3vw, 32px);
+  letter-spacing: 0.01em;
   text-transform: lowercase;
-  color: rgba(244, 241, 234, 0.72);
+  color: rgba(244, 241, 234, 0.88);
 }
 
 .loading-bar-track {
