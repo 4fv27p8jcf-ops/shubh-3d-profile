@@ -35,13 +35,13 @@ const AR_GLARE_FRAG = /* glsl */ `
 
     // Subtle diagonal anti-reflective sheen bands reacting to pointer + camera angle
     float diag = (p.x * 0.72 + p.y * 0.69) + uShift.x * 0.68 - uShift.y * 0.42;
-    float band1 = exp(-pow((diag - 0.16) / 0.24, 2.0));
-    float band2 = exp(-pow((diag + 0.38) / 0.12, 2.0)) * 0.45;
+    float band1 = exp(-pow((diag - 0.14) / 0.30, 2.0));
+    float band2 = exp(-pow((diag + 0.36) / 0.16, 2.0)) * 0.52;
     float sheen = (band1 + band2);
 
     // Faint cool-cyan / hint-of-violet AR coating tint + delicate top-rim Fresnel glint
     vec3 arCol = mix(vec3(0.68, 0.86, 1.0), vec3(0.72, 0.70, 0.96), smoothstep(-0.4, 0.6, p.y));
-    float rimGlint = smoothstep(0.55, 0.98, p.y) * 0.22 * (0.6 + 0.4 * band1);
+    float rimGlint = smoothstep(0.55, 0.98, p.y) * 0.28 * (0.6 + 0.4 * band1);
     float alpha = (sheen + rimGlint) * edgeMask * uStrength;
     gl_FragColor = vec4(arCol * alpha, alpha);
   }
@@ -66,8 +66,8 @@ function WhiteCoatBackdrop({
     const cdt = Math.min(dt, 0.05)
     const ease = 1 - Math.pow(0.08, cdt)
     const scrollT = THREE.MathUtils.clamp(frameRef.current / (M * FRAMES_PER_NODE), 0, 1)
-    const tx = -pointerRef.current.x * 0.24 - scrollT * 0.22
-    const ty = -pointerRef.current.y * 0.12 + scrollT * 0.08
+    const tx = -pointerRef.current.x * 0.36 - scrollT * 0.34
+    const ty = -pointerRef.current.y * 0.18 + scrollT * 0.13
     cur.current.x += (tx - cur.current.x) * ease
     cur.current.y += (ty - cur.current.y) * ease
     m.position.set(2.25 + cur.current.x, 1.75 + cur.current.y, -5.2)
@@ -258,7 +258,7 @@ function Man2({
     // Attach faint rounded Wayfarer AR glare planes inside the empty lens openings (castShadow=false, depthWrite=false)
     const glareUniforms = {
       uShift: { value: new THREE.Vector2(0, 0) },
-      uStrength: { value: 0.11 },
+      uStrength: { value: 0.22 },
     }
     let glareAnchor: THREE.Object3D | null = null
     if (raybanFrame) {
