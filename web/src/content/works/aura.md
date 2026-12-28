@@ -6,4 +6,4 @@ tags: [WhatsApp Bot, Clinic Ops, In Progress]
 link: https://auraclinicbot.netlify.app/
 ---
 
-Lightweight 24×7 clinic receptionist for patient inquiries, slot booking, and live Google Sheet OPD token sync — without forcing clinics onto new software. Actively iterating on flows and clinic edge cases.
+Building an automation platform for clinics and small hospitals, starting with a 24/7 AI WhatsApp receptionist.

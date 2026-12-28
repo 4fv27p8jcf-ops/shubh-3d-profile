@@ -1,9 +1,9 @@
 ---
 title: lumi
 year: 2026–Present · Active Build
-role: Mobile-First Prescription Cross-Check
+role: Personal Research Project · Drug Interaction Checker
 tags: [Patient Tool, Mobile-First, In Progress]
 link: https://lumi-med.vercel.app/
 ---
 
-*"Let's shed some light on your meds."* Flags salt overlaps and drug-drug interactions across multi-specialist prescriptions into a clean, doctor-ready summary. Actively evolving.
+A personal research project powered by a custom drug database to detect drug–drug interactions and examine whether patients are being overprescribed today.

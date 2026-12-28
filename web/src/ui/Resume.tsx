@@ -37,9 +37,9 @@ const EN_RESUME: { title: string; entries: ResumeEntry[] } = {
     {
       period: '2020 – 2022 · Still Live',
       place: 'Histopedia',
-      role: 'Founder · Medical Visual Reference (1.2M+ Impressions)',
+      role: 'Histology Simplified',
       points: [
-        'Built in 2020 during MBBS to turn histology and core medical concepts into clean, searchable visual notes. Stopped updating in 2022, yet it remains live and still draws 31k+ Pinterest impressions today—crossing 1.2M lifetime impressions.',
+        'Built during COVID to make histology slides feel less intimidating and easier to grasp. Also published "A Beginner’s Guide to Histology" (PDF / eBook) featuring digitally hand-drawn, simplified diagrams.',
       ],
       groups: [
         {
@@ -57,9 +57,9 @@ const EN_RESUME: { title: string; entries: ResumeEntry[] } = {
     {
       period: '2026 – Present',
       place: 'Roundabout',
-      role: 'Founder · In-House Data Engine (1M+ Entries)',
+      role: 'Founder · In-House Data Engine (1.2M Records)',
       points: [
-        'Built Roundabout on a custom in-house data engine capable of processing 1M+ entries, turning massive NEET PG, INI-CET, DNB, and Punjab allotment datasets into a fast, searchable counselling and closing-rank platform.',
+        'Started as a personal tool to filter out the noise during NEET PG counselling and evolved into a full-fledged NEET PG & INI-CET companion—powered by an in-house data engine built to process up to 1.2 million student records locally.',
       ],
       groups: [
         {
@@ -79,7 +79,7 @@ const EN_RESUME: { title: string; entries: ResumeEntry[] } = {
       place: 'Aura.',
       role: 'Independent Project · AI Clinic Receptionist',
       points: [
-        'A lightweight 24×7 WhatsApp and Telegram receptionist for clinics—handling patient inquiries, slot booking, and live Google Sheet OPD token sync without forcing clinics onto new software. Continuously iterating on flows and clinic edge cases.',
+        'Building an automation platform for clinics and small hospitals, starting with a 24/7 AI WhatsApp receptionist.',
       ],
       groups: [
         {
@@ -97,9 +97,9 @@ const EN_RESUME: { title: string; entries: ResumeEntry[] } = {
     {
       period: '2026 – Present · Active Build',
       place: 'lumi',
-      role: 'Independent Project · Prescription Cross-Check',
+      role: 'Personal Research Project · Drug Interaction Checker',
       points: [
-        '"Let\'s shed some light on your meds." A mobile-first web tool for patients and families juggling multiple specialist prescriptions—flagging salt overlaps and drug-drug interactions into a clean, doctor-ready summary. Actively evolving.',
+        'A personal research project powered by a custom drug database to detect drug–drug interactions and examine whether patients are being overprescribed today.',
       ],
       groups: [
         {
