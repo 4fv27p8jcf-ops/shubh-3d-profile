@@ -16,7 +16,7 @@ const WORKS_ENTRANCE = 50 // 作品区"入场"（画廊屏幕从底部滑入覆�
 const FPS = 24 // 所有 clip @24fps 共享时间轴；相机动画总帧数运行时从 CameraAction clip 读（见 totalFrames）
 const NODE_LINE = 0.3 // 节点"终点"参考线：条目顶部到达视口该高度(从上 30%)时锁定为该节点
 
-// 所有光源（HDRI 环境 + 半球 + 主/补方向光）
+// 所有光源（HDRI 环境 + 半球 + 主/补/轮廓方向光）
 function Lights() {
   const c = {
     envIntensity: 0.85,
@@ -29,6 +29,9 @@ function Lights() {
     fillIntensity: 2.25,
     fillColor: '#9fc6ff',
     fillPos: [-5, 4, -4] as [number, number, number],
+    rimIntensity: 1.75,
+    rimColor: '#cfe4ff',
+    rimPos: [2.8, 3.6, -5.8] as [number, number, number],
   }
 
   return (
@@ -51,6 +54,7 @@ function Lights() {
         shadow-mapSize={[2048, 2048]}
       />
       <directionalLight position={c.fillPos} intensity={c.fillIntensity} color={c.fillColor} />
+      <directionalLight position={c.rimPos} intensity={c.rimIntensity} color={c.rimColor} />
     </>
   )
 }
@@ -80,8 +84,16 @@ function Man2({
     dwell: 0.35,
     parallax: 4,
     parallaxEase: 0.1,
-    mobilePullback: 1.2,
-    mobileTimelineShift: 0.12,
+    mobilePullback: 1.28,
+    mobileTimelineShift: 0.14,
+  }
+
+  const idle = {
+    bobAmp: 0.009,
+    scaleAmp: 0.003,
+    freq: 1.45,
+    headYawDeg: 1.6,
+    headPitchDeg: 0.9,
   }
 
   const eye = {
@@ -218,13 +230,41 @@ function Man2({
     return () => window.removeEventListener('mousemove', onMove)
   }, [])
 
-  // 移动端 / 触屏（无鼠标可跟随）：关闭眼睛跟随，眼睛保持默认朝向。
-  // 判定 = 触屏指针 或 窄视口（≤640px，与移动端样式断点一致）。
+  // 移动端 / 触屏（< 768px 或 coarse 指针）：关闭鼠标跟随并应用移动端拉远与偏移
   const isMobile = useRef(
     typeof window !== 'undefined' &&
       (window.matchMedia?.('(pointer: coarse)').matches === true ||
-        window.innerWidth <= 640)
+        window.innerWidth < 768)
   )
+  const hasFinePointer = useRef(
+    typeof window !== 'undefined' &&
+      window.matchMedia?.('(pointer: fine)').matches === true
+  )
+  const prefersReducedMotion = useRef(
+    typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+  )
+  useEffect(() => {
+    const rmq = window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    const fpq = window.matchMedia?.('(pointer: fine)')
+    const onResize = () => {
+      isMobile.current =
+        window.matchMedia?.('(pointer: coarse)').matches === true || window.innerWidth < 768
+      hasFinePointer.current = fpq?.matches === true
+      prefersReducedMotion.current = rmq?.matches === true
+    }
+    const onMotionChange = (e: MediaQueryListEvent) => {
+      prefersReducedMotion.current = e.matches
+    }
+    window.addEventListener('resize', onResize)
+    rmq?.addEventListener?.('change', onMotionChange)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      rmq?.removeEventListener?.('change', onMotionChange)
+    }
+  }, [])
+  const breathGroupRef = useRef<THREE.Group>(null)
+  const breathTime = useRef(0)
 
   // 履历锚点 DOM 元素（决定当前播放到第几段）
   const anchorEls = useRef<any>(null)
@@ -380,10 +420,37 @@ function Man2({
     if (glbCam && camera.isPerspectiveCamera) {
       glbCam.updateWorldMatrix(true, false)
       glbCam.matrixWorld.decompose(camPos.current, camQuat.current, camScl.current)
-      // 鼠标缓动：无限趋近目标值
+      // 鼠标缓动：仅在桌面精细指针且未开启 reduced motion 时启用视差与微幅呼吸
+      const allowMotion = !prefersReducedMotion.current
+      const allowParallax = allowMotion && hasFinePointer.current && !isMobile.current
       const me = 1 - Math.pow(cam.parallaxEase, dt)
-      smouse.current.x += (mouse.current.x - smouse.current.x) * me
-      smouse.current.y += (mouse.current.y - smouse.current.y) * me
+      const tx = allowParallax ? mouse.current.x : 0
+      const ty = allowParallax ? mouse.current.y : 0
+      smouse.current.x += (tx - smouse.current.x) * me
+      smouse.current.y += (ty - smouse.current.y) * me
+
+      // 呼吸微动与轻量桌面头部跟随（Works 旋转阶段减弱头部跟随避免干扰动画）
+      if (breathGroupRef.current) {
+        if (allowMotion) {
+          breathTime.current += Math.min(dt, 0.05)
+          const b = Math.sin(breathTime.current * idle.freq)
+          breathGroupRef.current.position.y = posY + b * idle.bobAmp
+          const bs = scale * (1 + b * idle.scaleAmp)
+          breathGroupRef.current.scale.setScalar(bs)
+          const headWeight = allowParallax ? 1 - smoothOff : 0
+          breathGroupRef.current.rotation.set(
+            -smouse.current.y * THREE.MathUtils.degToRad(idle.headPitchDeg) * headWeight,
+            (rotationY * Math.PI) / 180 +
+              smouse.current.x * THREE.MathUtils.degToRad(idle.headYawDeg) * headWeight,
+            0
+          )
+        } else {
+          breathGroupRef.current.position.y = posY
+          breathGroupRef.current.scale.setScalar(scale)
+          breathGroupRef.current.rotation.set(0, (rotationY * Math.PI) / 180, 0)
+        }
+      }
+
       const ax = THREE.MathUtils.degToRad(cam.parallax)
       paraEuler.current.set(-smouse.current.y * ax, -smouse.current.x * ax, 0)
       paraQuat.current.setFromEuler(paraEuler.current)
@@ -448,6 +515,7 @@ function Man2({
 
   return (
     <group
+      ref={breathGroupRef}
       position={[posX, posY, posZ]}
       rotation={[0, (rotationY * Math.PI) / 180, 0]}
       scale={scale}
