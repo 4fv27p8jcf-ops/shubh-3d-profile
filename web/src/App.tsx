@@ -52,6 +52,7 @@ function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number
   const titleSpacing = useTransform(scrollYProgress, [0, 1], ['0.01em', '0.42em'])
   return (
     <section className="hero">
+      <div className="hero-text-scrim" aria-hidden="true" />
       <motion.div
         className="about"
         lang={lang}
@@ -183,8 +184,9 @@ export default function App() {
         <div className="hero-meta hm-tl">
           <span className="hm-name">Dr. Shubham Kumar</span>
           <span>Physician · Designer · Builder</span>
+          <span className="hero-status-pill">MBBS &apos;24 · STARTING RESIDENCY</span>
         </div>
-        <div className="hero-meta hm-tr">Portfolio — 2026</div>
+        <div className="hero-meta hm-tr">Portfolio — 2027</div>
         <div className="hero-meta hm-bl">Medicine · Design · Build</div>
         <div className="hero-meta hm-right">Ludhiana, India</div>
       </motion.div>

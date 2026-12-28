@@ -12,12 +12,22 @@ interface ResumeGroup {
   items?: string[]
   links?: { id: string; label: string; href: string }[]
 }
+interface ResumeTrackItem {
+  year: string
+  label: string
+}
 interface ResumeEntry {
   period: string
   place: string
   role?: string
   logo?: { src: string; alt: string }
   points?: string[]
+  tracks?: {
+    primaryTitle: string
+    primary: ResumeTrackItem[]
+    secondaryTitle: string
+    secondary: ResumeTrackItem[]
+  }
   groups?: ResumeGroup[]
 }
 
@@ -100,12 +110,27 @@ const EN_RESUME: { title: string; entries: ResumeEntry[] } = {
       ],
     },
     {
-      period: '2024 – Present',
+      period: '2024 – 2027',
       place: 'Dr. Shubham Kumar',
       role: 'MBBS · Incoming Resident · Designer & Builder',
       points: [
-        'Completed MBBS (2024) and internship (2025) in Ludhiana, with non-PG residency experience before starting postgraduate residency. Bridging clinical workflows with product design and engineering.',
+        'Bridging frontline clinical practice in Ludhiana with independent product design and engineering.',
       ],
+      tracks: {
+        primaryTitle: 'Clinical Track',
+        primary: [
+          { year: '2024', label: 'MBBS' },
+          { year: '2025', label: 'Internship' },
+          { year: '2026', label: 'Non-PG Resident' },
+          { year: '2027', label: 'Residency' },
+        ],
+        secondaryTitle: 'Design & Builder Track',
+        secondary: [
+          { year: 'NUMCon', label: 'Conference Design & Leadership' },
+          { year: 'Sanjha', label: 'Sanjha Foundation' },
+          { year: 'Builds', label: 'Histopedia · Roundabout · Aura. · lumi' },
+        ],
+      },
       groups: SOCIAL_LINKS.length ? [{ links: SOCIAL_LINKS }] : undefined,
     },
   ],
@@ -216,6 +241,32 @@ function Entry({ entry, index }: { entry: ResumeEntry; index: number }) {
               <li key={i}>{p}</li>
             ))}
           </motion.ul>
+        )}
+        {entry.tracks && (
+          <motion.div className="tl-dual-tracks" variants={itemV}>
+            <div className="tl-track tl-track-primary">
+              <div className="tl-track-title">{entry.tracks.primaryTitle}</div>
+              <ol className="tl-track-list">
+                {entry.tracks.primary.map((t) => (
+                  <li key={t.year + t.label}>
+                    <span className="tl-track-year">{t.year}</span>
+                    <span className="tl-track-label">{t.label}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="tl-track tl-track-secondary">
+              <div className="tl-track-title">{entry.tracks.secondaryTitle}</div>
+              <ul className="tl-track-list">
+                {entry.tracks.secondary.map((t) => (
+                  <li key={t.year + t.label}>
+                    <span className="tl-track-year">{t.year}</span>
+                    <span className="tl-track-label">{t.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </motion.div>
         )}
         {entry.groups && entry.groups.map((g, i) => <Group key={i} group={g} />)}
       </div>

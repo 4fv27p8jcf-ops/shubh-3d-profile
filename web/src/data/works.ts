@@ -62,7 +62,7 @@ const EN_WORKS: WorksLang = {
       items: [
         {
           name: 'Histopedia',
-          meta: 'Visual histology & medical reference built in 2020 (updated through 2022, still live). Continues to reach tens of thousands of medical students organically on Pinterest.',
+          meta: 'Visual histopathology companion for faster slide pattern recognition.',
           tags: ['Medical Education', '1.2M+ Views', 'Visual Reference'],
           link: 'https://histopedia19.blogspot.com/',
           links: [
@@ -82,7 +82,7 @@ const EN_WORKS: WorksLang = {
       items: [
         {
           name: 'Roundabout',
-          meta: 'Powered by a custom-built data processor handling 1M+ counselling entries across NEET PG, INI-CET, DNB, and state allotments.',
+          meta: 'NEET PG & INI-CET closing-rank explorer built from 5 sessions of counselling data.',
           tags: ['Data Engine', '1M+ Entries', 'Medical EdTech'],
           link: 'https://roundabout-punjab.vercel.app/',
           links: [
@@ -102,7 +102,7 @@ const EN_WORKS: WorksLang = {
       items: [
         {
           name: 'Aura.',
-          meta: 'Lightweight 24×7 clinic receptionist for inquiries, slot booking, and live OPD token sync. Actively iterating.',
+          meta: '24/7 AI WhatsApp receptionist that automates clinic OPD bookings and patient queries.',
           tags: ['WhatsApp Bot', 'Clinic Ops', 'In Progress'],
           link: 'https://auraclinicbot.netlify.app/',
           links: [
@@ -122,7 +122,7 @@ const EN_WORKS: WorksLang = {
       items: [
         {
           name: 'lumi',
-          meta: '"Let\'s shed some light on your meds." Flags salt overlaps and drug-drug interactions across multi-specialist prescriptions into a doctor-ready summary. Actively evolving.',
+          meta: 'Multi-prescription cross-checker helping families spot salt overlaps and drug interactions before their next OPD visit.',
           tags: ['Patient Tool', 'Mobile-First', 'In Progress'],
           link: 'https://lumi-med.vercel.app/',
           links: [{ label: 'Live Site', href: 'https://lumi-med.vercel.app/' }],

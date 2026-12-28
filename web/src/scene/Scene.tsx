@@ -1,12 +1,32 @@
 import { Suspense, useMemo, useRef, useEffect, type MutableRefObject } from 'react'
 import { useThree, useFrame } from '@react-three/fiber'
-import { useGLTF } from '@react-three/drei'
+import { useGLTF, useTexture } from '@react-three/drei'
 import { EffectComposer, Bloom, DepthOfField, SMAA } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import Env from './Env'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
 
 useGLTF.preload(`${import.meta.env.BASE_URL}models/me.glb`)
+useTexture.preload(`${import.meta.env.BASE_URL}images/studio-coat-bg.webp`)
+
+// Soft-focus white coat mounted in 3D space behind and slightly off-center from the bust.
+// Shifts subtly with camera parallax and scroll stops without stealing focus from the avatar.
+function WhiteCoatBackdrop() {
+  const tex = useTexture(`${import.meta.env.BASE_URL}images/studio-coat-bg.webp`)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return (
+    <mesh position={[2.25, 1.75, -5.2]} rotation={[0, -0.14, 0]} renderOrder={-1}>
+      <planeGeometry args={[5.8, 6.88]} />
+      <meshBasicMaterial
+        map={tex}
+        transparent
+        opacity={0.78}
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </mesh>
+  )
+}
 
 // 聚焦锚点（glb 内 focus-* 空对象），顺序对应履历节点；名单是唯一真源，见 data/focusPoints.ts
 const POINTS = FOCUS_POINTS as readonly string[]
@@ -605,6 +625,7 @@ export default function Scene() {
     <>
       <Suspense fallback={null}>
         <Lights />
+        <WhiteCoatBackdrop />
         <Man2 focusRef={focusRef} frameRef={frameRef} dofBokehRef={dofBokehRef} dofRangeRef={dofRangeRef} />
       </Suspense>
 

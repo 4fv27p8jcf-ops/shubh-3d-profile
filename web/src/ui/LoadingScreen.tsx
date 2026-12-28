@@ -42,7 +42,7 @@ export default function LoadingScreen() {
   return (
     <div className={`loading-screen${hiding ? ' is-hidden' : ''}`} aria-hidden="true">
       <div className="loading-inner">
-        <span className="loading-mark">Dr. Shubham Kumar</span>
+        <span className="loading-mark">about shubham</span>
         <div className="loading-bar-track">
           <div className="loading-bar-fill" style={{ width: `${pct}%` }} />
         </div>

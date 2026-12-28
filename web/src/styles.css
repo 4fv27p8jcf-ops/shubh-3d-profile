@@ -89,6 +89,7 @@ canvas {
 
 /* ---------- 首屏 ---------- */
 .hero {
+  position: relative;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -96,6 +97,24 @@ canvas {
   align-items: center;
   /* 标题正文略下移 */
   padding-bottom: 6vh;
+}
+
+/* Subtle radial dark scrim behind About Shubham and scroll cue for crisp desktop & mobile contrast */
+.hero-text-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 62% 44% at 50% 80%,
+    rgba(6, 9, 15, 0.72) 0%,
+    rgba(6, 9, 15, 0.36) 54%,
+    transparent 100%
+  );
+}
+.hero > :not(.hero-text-scrim) {
+  position: relative;
+  z-index: 1;
 }
 
 /* 首屏底部渐变底色（滚动后由 framer 控制淡出） */
@@ -240,6 +259,18 @@ canvas {
 .hm-tl {
   top: calc(var(--m) + 16px);
   left: calc(var(--m) + 20px);
+}
+.hero-status-pill {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 241, 234, 0.16);
+  background: rgba(10, 14, 22, 0.45);
+  font-size: clamp(8px, 0.75vw, 9.5px);
+  letter-spacing: 0.2em;
+  color: rgba(255, 217, 179, 0.78);
+  white-space: nowrap;
 }
 .hm-tr {
   top: calc(var(--m) + 16px);
@@ -410,6 +441,7 @@ canvas {
   font-family: 'Helvetica Neue', system-ui, sans-serif;
   font-size: 13px;
   letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
   color: rgba(244, 241, 234, 0.72);
   margin-bottom: 0.6em;
 }
@@ -473,6 +505,65 @@ canvas {
   position: absolute;
   left: 0;
   color: var(--muted);
+}
+
+/* Stop 5 dual parallel tracks: primary Clinical spine + secondary Design & Builder leadership */
+.tl-dual-tracks {
+  margin-top: 1.5em;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 20px;
+  padding-top: 1.2em;
+  border-top: 1px solid rgba(244, 241, 234, 0.12);
+}
+@media (max-width: 520px) {
+  .tl-dual-tracks {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+.tl-track-title {
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 217, 179, 0.78);
+  margin-bottom: 0.8em;
+}
+.tl-track-secondary .tl-track-title {
+  color: rgba(244, 241, 234, 0.56);
+}
+.tl-track-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65em;
+}
+.tl-track-primary .tl-track-list {
+  border-left: 1px solid rgba(255, 217, 179, 0.32);
+  padding-left: 12px;
+}
+.tl-track-secondary .tl-track-list {
+  border-left: 1px solid rgba(244, 241, 234, 0.14);
+  padding-left: 12px;
+}
+.tl-track-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.tl-track-year {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 217, 179, 0.9);
+}
+.tl-track-secondary .tl-track-year {
+  color: rgba(244, 241, 234, 0.62);
+}
+.tl-track-label {
+  color: rgba(244, 241, 234, 0.9);
 }
 
 .tl-group {
@@ -868,9 +959,25 @@ canvas {
   background: rgba(13, 17, 25, 0.66);
   color: var(--ink);
   text-align: left;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.32s ease,
+    background 0.32s ease, box-shadow 0.32s ease;
+}
+.wk-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 217, 179, 0.28);
+  background: rgba(17, 22, 32, 0.78);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.34);
 }
 .wk-card:last-child {
   border-right: 1px solid var(--line);
+}
+.wk-ext-link .wk-arrow {
+  display: inline-block;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wk-ext-link:hover .wk-arrow,
+.wk-ext-link:focus-visible .wk-arrow {
+  transform: translate(3px, -3px);
 }
 
 /* Unified brand logo tile: 16/10 clean white surface with centered object-contain mark */
@@ -891,8 +998,8 @@ canvas {
   justify-content: center;
 }
 .wk-card-cover img {
-  max-height: 60%;
-  max-width: 70%;
+  max-height: 62%;
+  max-width: 72%;
   width: auto;
   height: auto;
   object-fit: contain;
@@ -1416,7 +1523,7 @@ canvas {
 .loading-mark {
   font-size: 11px;
   letter-spacing: 0.28em;
-  text-transform: uppercase;
+  text-transform: lowercase;
   color: rgba(244, 241, 234, 0.72);
 }
 

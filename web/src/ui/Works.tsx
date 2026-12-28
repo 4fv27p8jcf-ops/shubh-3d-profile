@@ -112,12 +112,12 @@ function SectionWorks({
                 .map((l) => (
                   <a
                     key={l.href}
-                    className="about-link"
+                    className="about-link wk-ext-link"
                     href={l.href}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    {l.label} <span aria-hidden="true">↗</span>
+                    {l.label} <span className="wk-arrow" aria-hidden="true">↗</span>
                   </a>
                 ))}
             </div>
