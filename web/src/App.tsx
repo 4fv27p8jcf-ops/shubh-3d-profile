@@ -37,19 +37,30 @@ const COPY: Record<Lang, { title: string; paragraphs: string[] }> = {
 function Hero({ lang }: { lang: Lang }) {
   const { title, paragraphs } = COPY[lang]
   const aboutRef = useRef(null)
-  // 触发起点提前：about 顶部位于视口 60% 处即开始（offset[0] 进度 0），到达顶部为进度 1
+  const [isNarrow, setIsNarrow] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth < 768
+  )
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)')
+    const sync = () => setIsNarrow(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+  const { scrollY } = useScroll()
+  // Desktop (>= 768px) fades as bottom-aligned text rises past 60vh→0vh.
   const { scrollYProgress } = useScroll({
     target: aboutRef,
     offset: ['start 0.6', 'start start'],
   })
-  // 透明度在 about 顶部升到约 30vh 时归 0：起点 60%→进度 p 时顶部在 0.6×(1−p)，
-  // 令 =0.3 解得 p=0.5，故 opacity 区间 [0, 0.5]
-  const blur = useTransform(scrollYProgress, [0, 0.5], ['blur(0px)', 'blur(16px)'])
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0])
-  // 视差：标题上升更快、字距随滚动拉开；正文上升慢一点
-  const titleY = useTransform(scrollYProgress, [0, 1], [0, -96])
-  const bodyY = useTransform(scrollYProgress, [0, 1], [0, -52])
-  const titleSpacing = useTransform(scrollYProgress, [0, 1], ['0.01em', '0.42em'])
+  // Mobile (< 768px) sits near the top at scrollY=0 (already above 0.6vh), so drive from scrollY directly.
+  const mobileProgress = useTransform(scrollY, [0, 260], [0, 1])
+  const p = isNarrow ? mobileProgress : scrollYProgress
+  const blur = useTransform(p, [0, 0.5], ['blur(0px)', 'blur(16px)'])
+  const opacity = useTransform(p, [0, 0.5], [1, 0])
+  const titleY = useTransform(p, [0, 1], [0, -96])
+  const bodyY = useTransform(p, [0, 1], [0, -52])
+  const titleSpacing = useTransform(p, [0, 1], ['0.01em', '0.42em'])
   return (
     <section className="hero">
       <div className="hero-text-scrim" aria-hidden="true" />
