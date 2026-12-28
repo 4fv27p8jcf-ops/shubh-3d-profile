@@ -9,13 +9,71 @@ import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
 useGLTF.preload(`${import.meta.env.BASE_URL}models/me.glb`)
 useTexture.preload(`${import.meta.env.BASE_URL}images/studio-coat-bg.webp`)
 
+// Subtle optical AR lens glare shader clipped inside a rounded Wayfarer lens opening.
+// Transparent, depthWrite=false, castShadow=false so the eyes stay crisp and visible.
+const AR_GLARE_VERT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`
+const AR_GLARE_FRAG = /* glsl */ `
+  uniform vec2 uShift;
+  uniform float uStrength;
+  varying vec2 vUv;
+  void main() {
+    vec2 p = vUv * 2.0 - 1.0;
+    // Slight Wayfarer taper: slightly wider at top, rounder at bottom
+    float taper = mix(1.06, 0.96, vUv.y);
+    vec2 q = vec2(p.x * taper, p.y);
+    // Rounded-rectangle SDF mask so glare never extends past the acetate frame rim
+    vec2 d = abs(q) - vec2(0.62, 0.56);
+    float sdf = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - 0.30;
+    float edgeMask = 1.0 - smoothstep(-0.08, 0.02, sdf);
+    if (edgeMask <= 0.001) discard;
+
+    // Subtle diagonal anti-reflective sheen bands reacting to pointer + camera angle
+    float diag = (p.x * 0.72 + p.y * 0.69) + uShift.x * 0.68 - uShift.y * 0.42;
+    float band1 = exp(-pow((diag - 0.16) / 0.24, 2.0));
+    float band2 = exp(-pow((diag + 0.38) / 0.12, 2.0)) * 0.45;
+    float sheen = (band1 + band2);
+
+    // Faint cool-cyan / hint-of-violet AR coating tint + delicate top-rim Fresnel glint
+    vec3 arCol = mix(vec3(0.68, 0.86, 1.0), vec3(0.72, 0.70, 0.96), smoothstep(-0.4, 0.6, p.y));
+    float rimGlint = smoothstep(0.55, 0.98, p.y) * 0.22 * (0.6 + 0.4 * band1);
+    float alpha = (sheen + rimGlint) * edgeMask * uStrength;
+    gl_FragColor = vec4(arCol * alpha, alpha);
+  }
+`
+
 // Soft-focus white coat mounted in 3D space behind and slightly off-center from the bust.
-// Shifts subtly with camera parallax and scroll stops without stealing focus from the avatar.
-function WhiteCoatBackdrop() {
+// Applies subtle depth parallax relative to the bust driven by pointer + scroll refs (no re-renders).
+function WhiteCoatBackdrop({
+  pointerRef,
+  frameRef,
+}: {
+  pointerRef: MutableRefObject<{ x: number; y: number }>
+  frameRef: MutableRefObject<number>
+}) {
   const tex = useTexture(`${import.meta.env.BASE_URL}images/studio-coat-bg.webp`)
   tex.colorSpace = THREE.SRGBColorSpace
+  const meshRef = useRef<THREE.Mesh>(null)
+  const cur = useRef({ x: 0, y: 0 })
+  useFrame((_, dt) => {
+    const m = meshRef.current
+    if (!m) return
+    const cdt = Math.min(dt, 0.05)
+    const ease = 1 - Math.pow(0.08, cdt)
+    const scrollT = THREE.MathUtils.clamp(frameRef.current / (M * FRAMES_PER_NODE), 0, 1)
+    const tx = -pointerRef.current.x * 0.24 - scrollT * 0.22
+    const ty = -pointerRef.current.y * 0.12 + scrollT * 0.08
+    cur.current.x += (tx - cur.current.x) * ease
+    cur.current.y += (ty - cur.current.y) * ease
+    m.position.set(2.25 + cur.current.x, 1.75 + cur.current.y, -5.2)
+  })
   return (
-    <mesh position={[2.25, 1.75, -5.2]} rotation={[0, -0.14, 0]} renderOrder={-1}>
+    <mesh ref={meshRef} position={[2.25, 1.75, -5.2]} rotation={[0, -0.14, 0]} renderOrder={-1}>
       <planeGeometry args={[5.8, 6.88]} />
       <meshBasicMaterial
         map={tex}
@@ -85,11 +143,13 @@ function Man2({
   frameRef,
   dofBokehRef,
   dofRangeRef,
+  pointerRef,
 }: {
   focusRef: MutableRefObject<THREE.Vector3>
   frameRef: MutableRefObject<number>
   dofBokehRef: MutableRefObject<number>
   dofRangeRef: MutableRefObject<number>
+  pointerRef: MutableRefObject<{ x: number; y: number }>
 }) {
   const posX = 0
   const posY = 0.4
@@ -115,6 +175,9 @@ function Man2({
     freq: 1.45,
     headYawDeg: 1.6,
     headPitchDeg: 0.9,
+    driftYawDeg: 0.72,
+    driftPitchDeg: 0.42,
+    driftRollDeg: 0.35,
   }
 
   const eye = {
@@ -133,13 +196,14 @@ function Man2({
   const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}models/me.glb`)
 
   // 克隆模型；收集眼睛对象、聚焦锚点对象、glb 自带相机、各锚点景深开关
-  const { model, eyes, points, startPoint, glbCam, focusNode, dof } = useMemo(() => {
+  const { model, eyes, points, startPoint, glbCam, focusNode, dof, glareUniforms, glareAnchor } = useMemo(() => {
     const clone = scene.clone(true)
     const eyes: any[] = []
     const pmap: Record<string, any> = {}
     let startPoint: any = null
     let glbCam: any = null
     let focusNode: any = null
+    let raybanFrame: any = null
     clone.traverse((o: any) => {
       if (o.isMesh) {
         const mats = Array.isArray(o.material) ? o.material : [o.material]
@@ -148,6 +212,7 @@ function Man2({
           mats.some((m: any) => m && (/sticker/i.test(m.name) || m.transparent || m.alphaTest > 0))
         o.castShadow = !isSticker
         o.receiveShadow = true
+        if (o.name === 'rayban_frame') raybanFrame = o
       }
       if (o.isCamera) glbCam = o
       // 首页锚点：兼容旧名 focus-start 与 intro3d 统一命名 focus-0
@@ -190,6 +255,38 @@ function Man2({
     const hasDofParams = [...pts, start, works].some((o) => ud(o).dofBokeh !== undefined)
     const effBokeh = (o: any): number => (ud(o).dofEnabled === false ? 0 : (ud(o).dofBokeh ?? 0))
     const effRange = (o: any): number => ud(o).dofFocusRange ?? 0
+    // Attach faint rounded Wayfarer AR glare planes inside the empty lens openings (castShadow=false, depthWrite=false)
+    const glareUniforms = {
+      uShift: { value: new THREE.Vector2(0, 0) },
+      uStrength: { value: 0.11 },
+    }
+    let glareAnchor: THREE.Object3D | null = null
+    if (raybanFrame) {
+      const glareMat = new THREE.ShaderMaterial({
+        uniforms: glareUniforms,
+        vertexShader: AR_GLARE_VERT,
+        fragmentShader: AR_GLARE_FRAG,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        toneMapped: false,
+      })
+      const lensGeo = new THREE.PlaneGeometry(0.168, 0.138)
+      const lensGroup = new THREE.Group()
+      lensGroup.name = 'ar_lens_glare'
+      for (const side of [-1, 1]) {
+        const m = new THREE.Mesh(lensGeo, glareMat)
+        m.position.set(side * 0.122, 0.004, 0.274)
+        m.rotation.set(0, side * -0.1, 0)
+        m.castShadow = false
+        m.receiveShadow = false
+        m.renderOrder = 2
+        lensGroup.add(m)
+      }
+      raybanFrame.add(lensGroup)
+      glareAnchor = lensGroup
+    }
+
     return {
       model: clone,
       eyes,
@@ -206,6 +303,8 @@ function Man2({
         worksBokeh: effBokeh(works),
         worksRange: effRange(works),
       },
+      glareUniforms,
+      glareAnchor,
     }
   }, [scene])
 
@@ -442,34 +541,54 @@ function Man2({
       glbCam.updateWorldMatrix(true, false)
       glbCam.matrixWorld.decompose(camPos.current, camQuat.current, camScl.current)
       // 鼠标缓动：仅在桌面精细指针且未开启 reduced motion 时启用视差与微幅呼吸
+      const cdt = Math.min(dt, 0.05)
       const allowMotion = !prefersReducedMotion.current
       const allowParallax = allowMotion && hasFinePointer.current && !isMobile.current
-      const me = 1 - Math.pow(cam.parallaxEase, dt)
+      const me = 1 - Math.pow(cam.parallaxEase, cdt)
       const tx = allowParallax ? mouse.current.x : 0
       const ty = allowParallax ? mouse.current.y : 0
       smouse.current.x += (tx - smouse.current.x) * me
       smouse.current.y += (ty - smouse.current.y) * me
+      pointerRef.current.x = smouse.current.x
+      pointerRef.current.y = smouse.current.y
 
-      // 呼吸微动与轻量桌面头部跟随（Works 旋转阶段减弱头部跟随避免干扰动画）
+      // 呼吸微动 + 极轻微慢速姿态漂移 (~0.4-0.9°) + 轻量桌面头部跟随（随滚动/操作自然减弱）
       if (breathGroupRef.current) {
         if (allowMotion) {
-          breathTime.current += Math.min(dt, 0.05)
-          const b = Math.sin(breathTime.current * idle.freq)
+          breathTime.current += cdt
+          const tIdle = breathTime.current
+          const b = Math.sin(tIdle * idle.freq)
           breathGroupRef.current.position.y = posY + b * idle.bobAmp
           const bs = scale * (1 + b * idle.scaleAmp)
           breathGroupRef.current.scale.setScalar(bs)
+          const inputMag = Math.min(1, Math.hypot(smouse.current.x, smouse.current.y))
+          const driftDamp = (1 - smoothOff) * (1 - 0.55 * inputMag)
+          const driftYaw = Math.sin(tIdle * 0.43 + 0.7) * THREE.MathUtils.degToRad(idle.driftYawDeg) * driftDamp
+          const driftPitch = Math.sin(tIdle * 0.31 + 1.9) * THREE.MathUtils.degToRad(idle.driftPitchDeg) * driftDamp
+          const driftRoll = Math.sin(tIdle * 0.27) * THREE.MathUtils.degToRad(idle.driftRollDeg) * driftDamp
           const headWeight = allowParallax ? 1 - smoothOff : 0
           breathGroupRef.current.rotation.set(
-            -smouse.current.y * THREE.MathUtils.degToRad(idle.headPitchDeg) * headWeight,
+            driftPitch - smouse.current.y * THREE.MathUtils.degToRad(idle.headPitchDeg) * headWeight,
             (rotationY * Math.PI) / 180 +
+              driftYaw +
               smouse.current.x * THREE.MathUtils.degToRad(idle.headYawDeg) * headWeight,
-            0
+            driftRoll
           )
         } else {
           breathGroupRef.current.position.y = posY
           breathGroupRef.current.scale.setScalar(scale)
           breathGroupRef.current.rotation.set(0, (rotationY * Math.PI) / 180, 0)
         }
+      }
+
+      // Sweep faint diagonal AR glare across the glasses lenses based on pointer + camera angle
+      if (glareAnchor) {
+        const camAz = Math.atan2(camPos.current.x, Math.max(0.1, camPos.current.z))
+        const camEl = Math.atan2(camPos.current.y - focusRef.current.y, Math.max(0.5, Math.hypot(camPos.current.x, camPos.current.z)))
+        glareUniforms.uShift.value.set(
+          THREE.MathUtils.clamp(smouse.current.x * 0.75 + camAz * 0.9, -1.6, 1.6),
+          THREE.MathUtils.clamp(smouse.current.y * 0.65 + camEl * 0.7, -1.2, 1.2)
+        )
       }
 
       const ax = THREE.MathUtils.degToRad(cam.parallax)
@@ -627,6 +746,7 @@ function Post2({
 export default function Scene() {
   const focusRef = useRef(new THREE.Vector3(0, 1.3, 0))
   const frameRef = useRef(0)
+  const pointerRef = useRef({ x: 0, y: 0 })
   // 逐锚点景深（intro3d 导出的 glb 携带）：Man2 每帧写、Post2 读。dofBokeh=-1 表示无参数 → Post2 走旧全局混合。
   const dofBokehRef = useRef(-1)
   const dofRangeRef = useRef(0.15)
@@ -634,8 +754,14 @@ export default function Scene() {
     <>
       <Suspense fallback={null}>
         <Lights />
-        <WhiteCoatBackdrop />
-        <Man2 focusRef={focusRef} frameRef={frameRef} dofBokehRef={dofBokehRef} dofRangeRef={dofRangeRef} />
+        <WhiteCoatBackdrop pointerRef={pointerRef} frameRef={frameRef} />
+        <Man2
+          focusRef={focusRef}
+          frameRef={frameRef}
+          dofBokehRef={dofBokehRef}
+          dofRangeRef={dofRangeRef}
+          pointerRef={pointerRef}
+        />
       </Suspense>
 
       <Post2 focusRef={focusRef} frameRef={frameRef} dofBokehRef={dofBokehRef} dofRangeRef={dofRangeRef} />
