@@ -105,7 +105,7 @@ function Man2({
     parallax: 4,
     parallaxEase: 0.1,
     mobilePullback: 1.04,
-    mobileHeroLiftY: 0.10,
+    mobileHeroLiftY: 0.055,
     mobileTimelineShift: 0.14,
   }
 
