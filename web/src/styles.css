@@ -77,14 +77,31 @@ canvas {
   top: -2px;
   right: -2px;
   bottom: -2px;
-  width: min(680px, 52vw);
+  width: min(600px, 46vw);
   z-index: 3;
   pointer-events: none;
   background: rgba(10, 14, 22, 0.14);
   backdrop-filter: blur(9px);
   -webkit-backdrop-filter: blur(9px);
-  -webkit-mask: linear-gradient(to right, transparent 0%, #000 46%);
-  mask: linear-gradient(to right, transparent 0%, #000 46%);
+  -webkit-mask: linear-gradient(to right, transparent 0%, transparent 18%, #000 72%);
+  mask: linear-gradient(to right, transparent 0%, transparent 18%, #000 72%);
+}
+
+/* Subtle bottom-edge studio gradient fade so the bust anchors cleanly to the bottom of the viewport */
+.bottom-ground-fade {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22vh;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    #0a0e16 0%,
+    rgba(10, 14, 22, 0.88) 42%,
+    rgba(10, 14, 22, 0) 100%
+  );
 }
 
 /* ---------- 首屏 ---------- */
@@ -289,10 +306,30 @@ canvas {
   letter-spacing: 0.3em;
 }
 
-/* 窄屏隐藏侧边竖排，避免拥挤 */
+/* 窄屏隐藏侧边竖排，避免拥挤；确保状态胶囊与首屏文字清晰错开 */
 @media (max-width: 640px) {
   .hm-right {
     display: none;
+  }
+  .hero {
+    padding-bottom: 4.5vh;
+  }
+  .hm-tl {
+    max-width: 58vw;
+  }
+  .hero-status-pill {
+    display: table;
+    margin-top: 6px;
+    font-size: 8px;
+    letter-spacing: 0.14em;
+    padding: 3px 8px;
+  }
+  .about-title {
+    font-size: clamp(34px, 10vw, 48px);
+  }
+  .about-body {
+    font-size: 13px;
+    line-height: 1.45;
   }
 }
 

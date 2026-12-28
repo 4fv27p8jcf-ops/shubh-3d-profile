@@ -154,6 +154,9 @@ export default function App() {
       {/* 滚动渐暗蒙层 */}
       <motion.div className="scrim" style={{ opacity: scrimOpacity }} aria-hidden="true" />
 
+      {/* Subtle bottom-edge studio fade so the lower torso grounds seamlessly with zero hard cutoff */}
+      <div className="bottom-ground-fade" aria-hidden="true" />
+
       {/* 作品区固定蒙层：仅压暗（减半），模糊先注释掉 */}
       <motion.div
         className="stage-fog"

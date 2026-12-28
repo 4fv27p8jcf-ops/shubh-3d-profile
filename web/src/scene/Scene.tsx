@@ -104,7 +104,8 @@ function Man2({
     dwell: 0.35,
     parallax: 4,
     parallaxEase: 0.1,
-    mobilePullback: 1.28,
+    mobilePullback: 1.08,
+    mobileHeroLiftY: -0.07,
     mobileTimelineShift: 0.14,
   }
 
@@ -484,6 +485,14 @@ function Man2({
       tmpVec.current.add(focusRef.current)
       camera.position.copy(tmpVec.current)
       camera.quaternion.multiplyQuaternions(paraQuat.current, camQuat.current)
+      // 移动端 Hero 阶段将相机微抬，使半身像自然落至视口底部接地，不悬空。
+      if (isMobile.current && cam.mobileHeroLiftY !== 0) {
+        const heroWeight = 1 - THREE.MathUtils.smoothstep(s, -0.7, 0.2)
+        if (heroWeight > 0) {
+          const dist = camera.position.distanceTo(focusRef.current)
+          camera.translateY(dist * cam.mobileHeroLiftY * heroWeight)
+        }
+      }
       // 移动端「时间轴阶段」把镜头整体左移，让主体从满宽文字后错开。
       // 权重：从 Hero 渐入(s: -0.8→0.3)、进入作品区随 smoothOff 渐出 → 无跳变。
       if (isMobile.current && cam.mobileTimelineShift !== 0) {
@@ -562,10 +571,10 @@ function Post2({
     bloomIntensity: 0.6,
     bloomThreshold: 0.82,
     dof: true,
-    startBokeh: 7.4,
-    startRange: 2.0,
-    focusBokeh: 11.0,
-    focusRange: 0.15,
+    startBokeh: 4.8,
+    startRange: 6.5,
+    focusBokeh: 6.8,
+    focusRange: 1.65,
     startBlendFrame: 48,
     endBlendFrame: RESUME_FRAMES - 50, // 末节点附近回到"起始帧"景深档（原 250−50=200）
   }
