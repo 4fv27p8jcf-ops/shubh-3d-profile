@@ -119,10 +119,10 @@ const EN_RESUME: { title: string; entries: ResumeEntry[] } = {
       tracks: {
         primaryTitle: 'Clinical Track',
         primary: [
-          { year: '2024', label: 'MBBS' },
-          { year: '2025', label: 'Internship' },
-          { year: '2026', label: 'Non-PG Resident' },
-          { year: '2027', label: 'Residency' },
+          { year: '2027 — Present', label: 'PG Residency (Beginning 2027)' },
+          { year: '2025 — 2026', label: 'Non-PG Junior Resident (JR) — Private / Charitable Hospital' },
+          { year: '2024 — 2025', label: 'Medical Internship (1 Year)' },
+          { year: '2019 — 2024', label: 'MBBS — Dayanand Medical College & Hospital, Ludhiana' },
         ],
         secondaryTitle: 'Design & Builder Track',
         secondary: [

@@ -58,11 +58,11 @@ const EN_WORKS: WorksLang = {
       id: 'histopedia',
       no: '01',
       title: 'Histopedia',
-      tagline: '1.2M+ Lifetime Impressions · 31k Active on Pinterest',
+      tagline: 'Histology Simplified',
       items: [
         {
           name: 'Histopedia',
-          meta: 'Visual histopathology companion for faster slide pattern recognition.',
+          meta: 'Built during COVID to make histology slides feel less intimidating and easier to grasp. Also published "A Beginner’s Guide to Histology" (PDF / eBook) featuring digitally hand-drawn, simplified diagrams.',
           tags: ['Medical Education', '1.2M+ Views', 'Visual Reference'],
           link: 'https://histopedia19.blogspot.com/',
           links: [
@@ -82,7 +82,7 @@ const EN_WORKS: WorksLang = {
       items: [
         {
           name: 'Roundabout',
-          meta: 'NEET PG & INI-CET closing-rank explorer built from 5 sessions of counselling data.',
+          meta: 'Started as a personal tool to filter out the noise during NEET PG counselling and evolved into a full-fledged NEET PG & INI-CET companion—powered by an in-house data engine built to process up to 1.2 million student records locally.',
           tags: ['Data Engine', '1M+ Entries', 'Medical EdTech'],
           link: 'https://roundabout-punjab.vercel.app/',
           links: [
@@ -102,7 +102,7 @@ const EN_WORKS: WorksLang = {
       items: [
         {
           name: 'Aura.',
-          meta: '24/7 AI WhatsApp receptionist that automates clinic OPD bookings and patient queries.',
+          meta: 'Building an automation platform for clinics and small hospitals, starting with a 24/7 AI WhatsApp receptionist.',
           tags: ['WhatsApp Bot', 'Clinic Ops', 'In Progress'],
           link: 'https://auraclinicbot.netlify.app/',
           links: [
@@ -122,7 +122,7 @@ const EN_WORKS: WorksLang = {
       items: [
         {
           name: 'lumi',
-          meta: 'Multi-prescription cross-checker helping families spot salt overlaps and drug interactions before their next OPD visit.',
+          meta: 'A personal research project powered by a custom drug database to detect drug–drug interactions and examine whether patients are being overprescribed today.',
           tags: ['Patient Tool', 'Mobile-First', 'In Progress'],
           link: 'https://lumi-med.vercel.app/',
           links: [{ label: 'Live Site', href: 'https://lumi-med.vercel.app/' }],
