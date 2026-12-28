@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion'
+import { motion, useScroll, useTransform } from 'framer-motion'
 import * as THREE from 'three'
 import Scene from './scene/Scene'
 import NoiseOverlay from './ui/NoiseOverlay'
@@ -25,7 +25,7 @@ type Lang = 'en' | 'zh'
 const EN_COPY = {
   title: 'About Shubham',
   paragraphs: [
-    "I'm Shubham Kumar — a physician, designer, and independent builder from Ludhiana, India. Alongside medicine, I design and ship focused digital tools for doctors, clinics, and patients.",
+    'Hi, I’m Shubham — a doctor and tech geek from India. Currently pursuing my PG residency while building my own niche in medtech.',
   ],
 }
 
@@ -34,7 +34,7 @@ const COPY: Record<Lang, { title: string; paragraphs: string[] }> = {
   zh: EN_COPY,
 }
 
-function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number> }) {
+function Hero({ lang }: { lang: Lang }) {
   const { title, paragraphs } = COPY[lang]
   const aboutRef = useRef(null)
   // 触发起点提前：about 顶部位于视口 60% 处即开始（offset[0] 进度 0），到达顶部为进度 1
@@ -70,12 +70,6 @@ function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number
             </motion.p>
           ))}
         </div>
-      </motion.div>
-      <motion.div className="scroll-cue" style={{ opacity: cueOpacity }} aria-hidden="true">
-        <span className="scroll-cue-label">{lang === 'en' ? 'SCROLL' : '向下滚动'}</span>
-        <span className="scroll-cue-track">
-          <span className="scroll-cue-dot" />
-        </span>
       </motion.div>
     </section>
   )
@@ -177,29 +171,12 @@ export default function App() {
       {/* 中英切换暂时隐藏，默认英文 */}
       {/* <LangToggle lang={lang} onToggle={() => setLang((l) => (l === 'en' ? 'zh' : 'en'))} /> */}
 
-      {/* 首屏装饰：发丝内框 + 四角定位标 + 角标元数据（随滚动淡出） */}
-      <motion.div className="hero-chrome" style={{ opacity: heroChromeOpacity }} aria-hidden="true">
-        <div className="hero-frame" />
-        <span className="hero-mark tl">+</span>
-        <span className="hero-mark tr">+</span>
-        <span className="hero-mark bl">+</span>
-        <span className="hero-mark br">+</span>
-        <div className="hero-meta hm-tl">
-          <span className="hm-name">Dr. Shubham Kumar</span>
-          <span>Physician · Designer · Builder</span>
-          <span className="hero-status-pill">MBBS &apos;24 · STARTING RESIDENCY</span>
-        </div>
-        <div className="hero-meta hm-tr">Portfolio — 2027</div>
-        <div className="hero-meta hm-bl">Medicine · Design · Build</div>
-        <div className="hero-meta hm-right">Ludhiana, India</div>
-      </motion.div>
-
       {/* 全屏胶片噪点蒙层（multiply 混合） */}
       <NoiseOverlay />
 
       {/* 可滚动内容 */}
       <main className="content">
-        <Hero lang={lang} cueOpacity={cueOpacity} />
+        <Hero lang={lang} />
         <Resume lang={lang} />
         <Works lang={lang} innerRef={worksRef} />
       </main>
